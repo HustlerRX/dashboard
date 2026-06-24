@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tableau de bord — Hub</title>
+<style>
+  /* ─── RESET & BASE ─────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-main:        #14121f;
+    --bg-card:        #1c1929;
+    --bg-card-hover:  #231f33;
+    --bg-input:       #120f1e;
+    --border:         rgba(138,112,211,0.18);
+    --border-light:   rgba(138,112,211,0.10);
+
+    --violet:         #8a70d3;
+    --violet-light:   #a98fe8;
+    --lavender:       #c4b5fd;
+    --rose:           #e8b4cb;
+    --rose-muted:     #c97fa8;
+
+    --text-primary:   #ece8f6;
+    --text-secondary: #9d94bc;
+    --text-muted:     #5e587a;
+
+    --status-active:  #7c5cc4;
+    --status-active-bg: rgba(124,92,196,0.22);
+    --status-cours:   #5b7cc4;
+    --status-cours-bg: rgba(91,124,196,0.22);
+    --status-revoir:  #8c6ca0;
+    --status-revoir-bg: rgba(140,108,160,0.22);
+    --status-done:    #4a7c6c;
+    --status-done-bg: rgba(74,124,108,0.22);
+
+    --radius-sm:  8px;
+    --radius-md:  12px;
+    --radius-lg:  16px;
+
+    --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  html, body {
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-main);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ─── HERO COVER ────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .hero-bg {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      160deg,
+      #0d0b18 0%,
+      #1a1030 20%,
+      #2b1b4e 45%,
+      #3d1f5e 60%,
+      #1a1035 80%,
+      #0d0b18 100%
+    );
+    position: relative;
+  }
+
+  /* Cityscape silhouette */
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 160px;
+    background:
+      linear-gradient(to top, rgba(13,11,24,0.9) 0%, transparent 100%),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 18px,
+        rgba(30,22,55,0.8) 18px,
+        rgba(30,22,55,0.8) 36px,
+        transparent 36px,
+        transparent 54px,
+        rgba(25,18,48,0.8) 54px,
+        rgba(25,18,48,0.8) 78px,
+        transparent 78px,
+        transparent 108px,
+        rgba(20,15,40,0.9) 108px,
+        rgba(20,15,40,0.9) 140px
+      );
+  }
+
+  /* Moon */
+  .hero-bg::after {
+    content: '';
+    position: absolute;
+    top: 38px; right: 22%;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d4b8f5 0%, #a87ed6 40%, rgba(168,126,214,0.15) 70%, transparent 100%);
+    box-shadow: 0 0 40px 18px rgba(168,126,214,0.22), 0 0 80px 30px rgba(138,100,200,0.12);
+  }
+
+  /* Neon sign left */
+  .hero-neon {
+    position: absolute;
+    top: 30px; left: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .hero-neon span {
+    display: block;
+    writing-mode: vertical-rl;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ff6eb4;
+    text-shadow: 0 0 8px #ff6eb4, 0 0 20px rgba(255,110,180,0.5);
+    opacity: 0.85;
+  }
+
+  /* Cat silhouette */
+  .hero-cat {
+    position: absolute;
+    bottom: 38px; left: 72px;
+    width: 28px; height: 32px;
+  }
+  .hero-cat svg { width: 100%; height: 100%; }
+
+  /* Building silhouettes */
+  .buildings {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 130px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    padding: 0 20px;
+    opacity: 0.55;
+  }
+  .bld {
+    background: #1a1530;
+    border-top: 1px solid rgba(100,80,160,0.3);
+    flex-shrink: 0;
+  }
+
+  .hero-gradient-bottom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    background: linear-gradient(to top, var(--bg-main) 0%, transparent 100%);
+  }
+
+  /* ─── MAIN CONTENT ──────────────────────────────────────────── */
+  .content {
+    padding: 0 36px 48px;
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+
+  /* ─── TITLE BLOCK ───────────────────────────────────────────── */
+  .page-title {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text-primary);
+    margin-top: -4px;
+    margin-bottom: 4px;
+  }
+
+  .page-quote {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .page-quote::before {
+    content: '"';
+    font-size: 18px;
+    color: var(--violet);
+    font-style: normal;
+    line-height: 1;
+  }
+
+  /* ─── NAV CARDS ─────────────────────────────────────────────── */
+  .nav-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .nav-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+  .nav-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--violet);
+    transform: translateY(-2px);
+  }
+
+  .nav-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: rgba(138,112,211,0.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .nav-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* ─── 3-COLUMN LAYOUT ───────────────────────────────────────── */
+  .three-col {
+    display: grid;
+    grid-template-columns: 240px 1fr 260px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* ─── CARD BASE ─────────────────────────────────────────────── */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card:last-child { margin-bottom: 0; }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+  .card-title .icon { color: var(--violet-light); font-size: 14px; }
+
+  /* ─── LEFT COLUMN ───────────────────────────────────────────── */
+
+  /* Inbox */
+  .inbox-label {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .inbox-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .inbox-input {
+    width: 100%;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-family: var(--font-main);
+    resize: none;
+    height: 64px;
+    outline: none;
+    transition: border-color 0.2s;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .inbox-input:focus { border-color: var(--violet); color: var(--text-secondary); }
+
+  .inbox-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .inbox-btn {
+    flex: 1;
+    background: rgba(138,112,211,0.12);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .inbox-btn:hover { background: rgba(138,112,211,0.25); border-color: var(--violet); }
+
+  /* Idées récentes */
+  .idea-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .idea-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .idea-item:hover { background: rgba(138,112,211,0.1); }
+
+  .idea-emoji {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: rgba(138,112,211,0.16);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .idea-text { flex: 1; min-width: 0; }
+  .idea-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .idea-date { font-size: 11px; color: var(--text-muted); }
+
+  .see-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--violet-light);
+    text-decoration: none;
+    cursor: pointer;
+    margin-top: 10px;
+    padding: 2px 0;
+    transition: color 0.2s;
+  }
+  .see-all:hover { color: var(--lavender); }
+
+  /* ─── CENTER COLUMN ─────────────────────────────────────────── */
+
+  .projets-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .projets-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Tab bar */
+  .tabs {
+    display: flex;
+    gap: 2px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 14px;
+  }
+  .tab {
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.2s;
+  }
+  .tab.active {
+    color: var(--violet-light);
+    border-bottom-color: var(--violet-light);
+  }
+  .tab:hover { color: var(--text-secondary); }
+
+  /* Table header */
+  .table-header {
+    display: grid;
+    grid-template-columns: 1fr 110px 120px;
+    gap: 8px;
+    padding: 4px 10px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 6px;
+  }
+
+  /* Project rows */
+  .proj-row {
+    display: grid;
+    grid-template-columns: 1fr 110px 120px;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .proj-row:hover { background: rgba(138,112,211,0.08); }
+
+  .proj-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    min-width: 0;
+  }
+  .proj-name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .proj-emoji {
+    font-size: 14px;
+    flex-shrink: 0;
+    width: 22px;
+    text-align: center;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .status-pill::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+  }
+
+  .s-active  { color: #a87ed6; background: var(--status-active-bg); }
+  .s-cours   { color: #7ea8e8; background: var(--status-cours-bg); }
+  .s-revoir  { color: #c4a4d8; background: var(--status-revoir-bg); }
+  .s-done    { color: #6ebea4; background: var(--status-done-bg); }
+
+  .proj-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .proj-date .check {
+    color: var(--status-done);
+    font-size: 14px;
+  }
+
+  .add-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s, color 0.15s;
+    margin-top: 4px;
+  }
+  .add-row:hover { background: rgba(138,112,211,0.08); color: var(--text-secondary); }
+  .add-row .plus { font-size: 16px; color: var(--violet); }
+
+  /* ─── RIGHT COLUMN ──────────────────────────────────────────── */
+
+  /* Calendar */
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cal-month {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .cal-nav {
+    display: flex;
+    gap: 4px;
+  }
+  .cal-nav-btn {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: rgba(138,112,211,0.12);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    transition: background 0.2s;
+  }
+  .cal-nav-btn:hover { background: rgba(138,112,211,0.25); }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .cal-day-name {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 4px 0;
+    letter-spacing: 0.3px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s;
+  }
+  .cal-cell:hover { background: rgba(138,112,211,0.12); color: var(--text-primary); }
+  .cal-cell.other-month { color: #3a3456; }
+  .cal-cell.today {
+    background: var(--violet);
+    color: white;
+    font-weight: 700;
+  }
+  .cal-cell.today:hover { background: var(--violet-light); }
+  .cal-cell .dot {
+    position: absolute;
+    bottom: 3px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--rose-muted);
+  }
+
+  .cal-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .cal-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rose-muted); flex-shrink: 0; margin-top: 3px; }
+  .cal-today-label { font-weight: 600; color: var(--text-primary); margin-bottom: 2px; font-size: 13px; }
+  .cal-today-sub { color: var(--text-muted); }
+
+  /* Tâches à venir */
+  .task-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .task-item:hover { background: rgba(138,112,211,0.08); }
+
+  .task-check {
+    width: 16px; height: 16px;
+    border: 1.5px solid rgba(138,112,211,0.4);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: border-color 0.2s;
+  }
+  .task-item:hover .task-check { border-color: var(--violet-light); }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .task-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--violet-light);
+    background: rgba(138,112,211,0.12);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 3px;
+  }
+  .task-date-badge {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ─── BOTTOM QUOTE BAR ──────────────────────────────────────── */
+  .bottom-bar {
+    margin-top: 32px;
+    padding: 14px 36px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1160px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .bottom-quote {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bottom-quote::before { content: '❝'; color: var(--violet); font-style: normal; }
+  .bottom-time {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* ─── DIVIDER ────────────────────────────────────────────────── */
+  .divider {
+    height: 1px;
+    background: var(--border-light);
+    margin: 6px 0 14px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(138,112,211,0.25); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(138,112,211,0.45); }
+</style>
+</head>
+<body>
+
+<!-- ──── HERO ──────────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-bg">
+    <!-- Buildings -->
+    <div class="buildings">
+      <div class="bld" style="width:22px;height:90px"></div>
+      <div class="bld" style="width:16px;height:60px"></div>
+      <div class="bld" style="width:30px;height:110px"></div>
+      <div class="bld" style="width:12px;height:45px"></div>
+      <div class="bld" style="width:40px;height:95px"></div>
+      <div class="bld" style="width:18px;height:75px"></div>
+      <div class="bld" style="width:24px;height:120px"></div>
+      <div class="bld" style="width:14px;height:50px"></div>
+      <div class="bld" style="width:36px;height:88px"></div>
+      <div class="bld" style="width:20px;height:65px"></div>
+      <div class="bld" style="width:28px;height:105px"></div>
+      <div class="bld" style="width:16px;height:55px"></div>
+      <div class="bld" style="width:44px;height:115px"></div>
+      <div class="bld" style="width:18px;height:70px"></div>
+      <div class="bld" style="width:32px;height:98px"></div>
+      <div class="bld" style="width:12px;height:42px"></div>
+      <div class="bld" style="width:26px;height:80px"></div>
+      <div class="bld" style="width:20px;height:60px"></div>
+      <div class="bld" style="width:38px;height:108px"></div>
+      <div class="bld" style="width:15px;height:48px"></div>
+      <div class="bld" style="width:50px;height:125px"></div>
+      <div class="bld" style="width:16px;height:55px"></div>
+      <div class="bld" style="width:24px;height:82px"></div>
+      <div class="bld" style="width:18px;height:66px"></div>
+      <div class="bld" style="width:34px;height:92px"></div>
+      <div class="bld" style="width:14px;height:52px"></div>
+      <div class="bld" style="width:28px;height:102px"></div>
+      <div class="bld" style="width:20px;height:72px"></div>
+      <div class="bld" style="width:42px;height:118px"></div>
+      <div class="bld" style="width:16px;height:58px"></div>
+      <div class="bld" style="width:30px;height:88px"></div>
+      <div class="bld" style="width:22px;height:68px"></div>
+      <div class="bld" style="width:36px;height:100px"></div>
+      <div class="bld" style="width:18px;height:62px"></div>
+      <div class="bld" style="width:46px;height:112px"></div>
+      <div class="bld" style="width:14px;height:50px"></div>
+      <div class="bld" style="width:26px;height:78px"></div>
+      <div class="bld" style="width:20px;height:64px"></div>
+    </div>
+
+    <!-- Cat SVG silhouette -->
+    <div class="hero-cat">
+      <svg viewBox="0 0 40 48" fill="none">
+        <path d="M8 48 C8 36 4 30 4 24 C4 16 10 10 20 10 C30 10 36 16 36 24 C36 30 32 36 32 48Z" fill="#0d0b18"/>
+        <path d="M4 16 L8 6 L14 14" fill="#0d0b18"/>
+        <path d="M36 16 L32 6 L26 14" fill="#0d0b18"/>
+        <circle cx="15" cy="22" r="2" fill="#8a70d3" opacity="0.6"/>
+        <circle cx="25" cy="22" r="2" fill="#8a70d3" opacity="0.6"/>
+      </svg>
+    </div>
+
+    <!-- Neon sign -->
+    <div class="hero-neon">
+      <span style="color:#c084fc;text-shadow:0 0 10px #c084fc;">未来は</span>
+      <span style="color:#f472b6;text-shadow:0 0 10px #f472b6;">今ここに</span>
+      <span style="color:#818cf8;text-shadow:0 0 10px #818cf8;">ある</span>
+    </div>
+
+    <!-- Tower silhouette right -->
+    <svg style="position:absolute;bottom:0;right:14%;height:160px;opacity:0.45;" viewBox="0 0 60 160" fill="none">
+      <rect x="27" y="0" width="6" height="160" fill="#2d1f55"/>
+      <rect x="22" y="40" width="16" height="4" fill="#2d1f55"/>
+      <rect x="18" y="70" width="24" height="6" fill="#2d1f55"/>
+      <rect x="12" y="100" width="36" height="8" fill="#2d1f55"/>
+      <rect x="5" y="125" width="50" height="10" fill="#2d1f55"/>
+      <rect x="0" y="145" width="60" height="15" fill="#2d1f55"/>
+      <circle cx="30" cy="5" r="3" fill="#f472b6" opacity="0.8"/>
+    </svg>
+
+    <div class="hero-gradient-bottom"></div>
+  </div>
+</div>
+
+<!-- ──── MAIN CONTENT ──────────────────────────────────────────── -->
+<div class="content">
+
+  <!-- Title -->
+  <h1 class="page-title">Tableau de bord — Hub</h1>
+  <p class="page-quote">Discipline aujourd'hui, liberté demain.</p>
+
+  <!-- NAV CARDS -->
+  <div class="nav-cards">
+    <a class="nav-card" href="#">
+      <div class="nav-icon">📁</div>
+      <div class="nav-label">Projets</div>
+    </a>
+    <a class="nav-card" href="#">
+      <div class="nav-icon">✅</div>
+      <div class="nav-label">Tâches</div>
+    </a>
+    <a class="nav-card" href="#">
+      <div class="nav-icon">💡</div>
+      <div class="nav-label">Idées</div>
+    </a>
+    <a class="nav-card" href="#">
+      <div class="nav-icon">🔖</div>
+      <div class="nav-label">Sources</div>
+    </a>
+  </div>
+
+  <!-- 3-COLUMN BODY -->
+  <div class="three-col">
+
+    <!-- ── LEFT COLUMN ── -->
+    <div class="left-col">
+
+      <!-- Inbox -->
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div class="nav-icon" style="width:28px;height:28px;font-size:14px;">📥</div>
+          <div class="inbox-label">Inbox</div>
+        </div>
+        <div class="inbox-sub">Capture rapide<br>Notez une idée, une tâche, une ressource…</div>
+        <textarea class="inbox-input" placeholder="Écrire ici…"></textarea>
+        <div class="inbox-actions">
+          <button class="inbox-btn" title="Liste">☰</button>
+          <button class="inbox-btn" title="Image">🖼</button>
+          <button class="inbox-btn" title="Audio">🎙</button>
+        </div>
+      </div>
+
+      <!-- Idées récentes -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">💡</span>
+          Idées récentes
+        </div>
+        <div class="idea-list">
+          <div class="idea-item">
+            <div class="idea-emoji">✨</div>
+            <div class="idea-text">
+              <div class="idea-name">Créer un second cerveau</div>
+              <div class="idea-date">18 juin 2025</div>
+            </div>
+          </div>
+          <div class="idea-item">
+            <div class="idea-emoji">🌱</div>
+            <div class="idea-text">
+              <div class="idea-name">Système d'habitudes minimaliste</div>
+              <div class="idea-date">17 juin 2025</div>
+            </div>
+          </div>
+          <div class="idea-item">
+            <div class="idea-emoji">⟨/⟩</div>
+            <div class="idea-text">
+              <div class="idea-name">Application de suivi lofi focus</div>
+              <div class="idea-date">16 juin 2025</div>
+            </div>
+          </div>
+          <div class="idea-item">
+            <div class="idea-emoji">✉️</div>
+            <div class="idea-text">
+              <div class="idea-name">Newsletter créative</div>
+              <div class="idea-date">15 juin 2025</div>
+            </div>
+          </div>
+          <div class="idea-item">
+            <div class="idea-emoji">📈</div>
+            <div class="idea-text">
+              <div class="idea-name">Tableau de bord financier personnel</div>
+              <div class="idea-date">14 juin 2025</div>
+            </div>
+          </div>
+        </div>
+        <a class="see-all" href="#">Voir toutes les idées →</a>
+      </div>
+
+    </div><!-- /left-col -->
+
+    <!-- ── CENTER COLUMN ── -->
+    <div class="center-col">
+      <div class="card" style="margin-bottom:0;">
+
+        <div class="projets-header">
+          <div class="projets-title">
+            <span>📁</span> Projets actifs
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active">Tous</div>
+          <div class="tab">✦ Actifs</div>
+          <div class="tab">🗂 Archivés</div>
+          <div style="margin-left:auto;display:flex;align-items:center;color:var(--text-muted);font-size:18px;cursor:pointer;padding:0 4px;">···</div>
+        </div>
+
+        <div class="table-header">
+          <div>Nom</div>
+          <div>Statut</div>
+          <div>Échéance</div>
+        </div>
+
+        <!-- Project rows -->
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">🚀</span><span>Refonte du site web</span></div>
+          <div><span class="status-pill s-active">Active</span></div>
+          <div class="proj-date">24 juin 2025</div>
+        </div>
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">🖥</span><span>Dashboard personnel</span></div>
+          <div><span class="status-pill s-cours">En cours</span></div>
+          <div class="proj-date">31 juin 2025</div>
+        </div>
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">📖</span><span>Système de prise de notes</span></div>
+          <div><span class="status-pill s-revoir">À revoir</span></div>
+          <div class="proj-date">7 juil. 2025</div>
+        </div>
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">🌿</span><span>Habitudes &amp; routines</span></div>
+          <div><span class="status-pill s-cours">En cours</span></div>
+          <div class="proj-date">15 juil. 2025</div>
+        </div>
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">🎬</span><span>Projet vidéo YouTube</span></div>
+          <div><span class="status-pill s-active">Active</span></div>
+          <div class="proj-date">22 juil. 2025</div>
+        </div>
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">✍️</span><span>Écriture — Ebook</span></div>
+          <div><span class="status-pill s-revoir">À revoir</span></div>
+          <div class="proj-date">30 juil. 2025</div>
+        </div>
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">💰</span><span>Suivi financier</span></div>
+          <div><span class="status-pill s-done">Terminé</span></div>
+          <div class="proj-date" style="color:var(--status-done);">10 mai 2025 <span class="check">✓</span></div>
+        </div>
+        <div class="proj-row">
+          <div class="proj-name"><span class="proj-emoji">📦</span><span>Ancien portfolio</span></div>
+          <div><span class="status-pill s-done">Terminé</span></div>
+          <div class="proj-date" style="color:var(--status-done);">2 mai 2025 <span class="check">✓</span></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="add-row">
+          <span class="plus">+</span>
+          Nouveau projet
+        </div>
+
+      </div>
+    </div><!-- /center-col -->
+
+    <!-- ── RIGHT COLUMN ── -->
+    <div class="right-col">
+
+      <!-- Calendar -->
+      <div class="card">
+        <div class="cal-header">
+          <div class="cal-month">Juin 2025</div>
+          <div class="cal-nav">
+            <button class="cal-nav-btn">‹</button>
+            <button class="cal-nav-btn">›</button>
+          </div>
+        </div>
+
+        <div class="cal-grid">
+          <!-- Day names -->
+          <div class="cal-day-name">Lun</div>
+          <div class="cal-day-name">Mar</div>
+          <div class="cal-day-name">Mer</div>
+          <div class="cal-day-name">Jeu</div>
+          <div class="cal-day-name">Ven</div>
+          <div class="cal-day-name">Sam</div>
+          <div class="cal-day-name">Dim</div>
+
+          <!-- Week 1 -->
+          <div class="cal-cell other-month">26</div>
+          <div class="cal-cell other-month">27</div>
+          <div class="cal-cell other-month">28</div>
+          <div class="cal-cell other-month">29</div>
+          <div class="cal-cell other-month">30</div>
+          <div class="cal-cell other-month">31</div>
+          <div class="cal-cell">1</div>
+
+          <!-- Week 2 -->
+          <div class="cal-cell">2</div>
+          <div class="cal-cell">3</div>
+          <div class="cal-cell">4</div>
+          <div class="cal-cell">5</div>
+          <div class="cal-cell">6</div>
+          <div class="cal-cell">7<div class="dot"></div></div>
+          <div class="cal-cell">8</div>
+
+          <!-- Week 3 -->
+          <div class="cal-cell">9</div>
+          <div class="cal-cell">10</div>
+          <div class="cal-cell">11</div>
+          <div class="cal-cell">12</div>
+          <div class="cal-cell">13</div>
+          <div class="cal-cell">14</div>
+          <div class="cal-cell">15<div class="dot"></div></div>
+
+          <!-- Week 4 -->
+          <div class="cal-cell">16</div>
+          <div class="cal-cell">17</div>
+          <div class="cal-cell">18</div>
+          <div class="cal-cell">19</div>
+          <div class="cal-cell">20</div>
+          <div class="cal-cell">21</div>
+          <div class="cal-cell">22<div class="dot"></div></div>
+
+          <!-- Week 5 -->
+          <div class="cal-cell">23</div>
+          <div class="cal-cell">24</div>
+          <div class="cal-cell today">25</div>
+          <div class="cal-cell">26</div>
+          <div class="cal-cell">27</div>
+          <div class="cal-cell">28</div>
+          <div class="cal-cell">29<div class="dot"></div></div>
+
+          <!-- Week 6 -->
+          <div class="cal-cell">30</div>
+          <div class="cal-cell other-month">1</div>
+          <div class="cal-cell other-month">2</div>
+          <div class="cal-cell other-month">3</div>
+          <div class="cal-cell other-month">4</div>
+          <div class="cal-cell other-month">5</div>
+          <div class="cal-cell other-month">6</div>
+        </div>
+
+        <div class="cal-footer">
+          <div class="cal-dot"></div>
+          <div>
+            <div class="cal-today-label">Aujourd'hui</div>
+            <div class="cal-today-sub">2 tâches à faire</div>
+          </div>
+          <div style="margin-left:auto;font-size:16px;color:var(--text-muted);cursor:pointer;">≡</div>
+        </div>
+      </div>
+
+      <!-- Tâches à venir -->
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">✅</span>
+          Tâches à venir
+        </div>
+        <div class="task-list">
+
+          <div class="task-item">
+            <div class="task-check"></div>
+            <div class="task-body">
+              <div class="task-name">Finaliser maquettes</div>
+              <div class="task-tag">🚀 Refonte du site web</div>
+            </div>
+            <div class="task-date-badge">19 juin</div>
+          </div>
+
+          <div class="task-item">
+            <div class="task-check"></div>
+            <div class="task-body">
+              <div class="task-name">Rédiger contenu accueil</div>
+              <div class="task-tag">🚀 Refonte du site web</div>
+            </div>
+            <div class="task-date-badge">20 juin</div>
+          </div>
+
+          <div class="task-item">
+            <div class="task-check"></div>
+            <div class="task-body">
+              <div class="task-name">Mettre à jour le dashboard</div>
+              <div class="task-tag">🖥 Dashboard personnel</div>
+            </div>
+            <div class="task-date-badge">21 juin</div>
+          </div>
+
+          <div class="task-item">
+            <div class="task-check"></div>
+            <div class="task-body">
+              <div class="task-name">Relecture chapitre 2</div>
+              <div class="task-tag">✍️ Écriture — Ebook</div>
+            </div>
+            <div class="task-date-badge">23 juin</div>
+          </div>
+
+          <div class="task-item">
+            <div class="task-check"></div>
+            <div class="task-body">
+              <div class="task-name">Routine matinale</div>
+              <div class="task-tag">🌿 Habitudes &amp; routines</div>
+            </div>
+            <div class="task-date-badge">24 juin</div>
+          </div>
+
+        </div>
+        <a class="see-all" href="#">Voir toutes les tâches →</a>
+      </div>
+
+    </div><!-- /right-col -->
+
+  </div><!-- /three-col -->
+
+</div><!-- /content -->
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="bottom-quote">Discipline aujourd'hui, liberté demain.</div>
+  <div class="bottom-time">🌙 22:47</div>
+</div>
+
+</body>
+</html>
